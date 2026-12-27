@@ -27,17 +27,26 @@ export default function Tools() {
   const { tool } = useParams(),
     { t } = useApp()
   const match = tools.find((a) => a[0] === tool)
+  if (match)
+    return (
+      <div className="wizard stack">
+        <Link to="/tools" className="textlink">
+          <ChevronLeft />
+          {t('tools')}
+        </Link>
+        <h1>{t(match[1])}</h1>
+        <Calculator key={tool} code={match[1]} />
+      </div>
+    )
   return (
-    <div className="wizard stack">
+    <div className="stack">
       <Link to={tool ? '/tools' : '/'} className="textlink">
         <ChevronLeft />
         {t(tool ? 'tools' : 'home')}
       </Link>
-      <h1>{t(match?.[1] ?? (tool ? 'notFound' : 'tools'))}</h1>
-      {match ? (
-        <Calculator key={tool} code={match[1]} />
-      ) : (
-        <div>
+      <h1>{t(tool ? 'notFound' : 'tools')}</h1>
+      {!tool && (
+        <div className="panel toolsGrid">
           {tools.map(([slug, k, Icon]) => (
             <Link to={'/tools/' + slug} key={slug} className="line">
               <Icon />

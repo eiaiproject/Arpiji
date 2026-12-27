@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs'
 import { test, expect, type Page } from '@playwright/test'
+const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }
 const btn = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
 const link = (p: Page, name: string) => p.getByRole('link', { name, exact: true })
 test('today, settings, backup preview and rescheduling with pointer', async ({
@@ -8,6 +10,7 @@ test('today, settings, backup preview and rescheduling with pointer', async ({
   await p.clock.setFixedTime(new Date('2026-01-06T12:00:00'))
   await p.goto('/')
   await link(p, 'Settings').click()
+  await expect(p.getByText('Version ' + version)).toBeVisible()
   await p.getByLabel('Current weekly distance').fill('12')
   await btn(p, 'Save').click()
   await expect(p.getByRole('status')).toContainText('Saved')
@@ -81,13 +84,11 @@ test('rejects bad URL and JSON input, opens keyboard skip and handles invalid ro
   await p.goto('/plans/new#plan=wrong')
   await expect(p.getByRole('alert')).toContainText('invalid')
   await link(p, 'Settings').click()
-  await p
-    .getByLabel('Import JSON')
-    .setInputFiles({
-      name: 'invalid.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from('[]'),
-    })
+  await p.getByLabel('Import JSON').setInputFiles({
+    name: 'invalid.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('[]'),
+  })
   await expect(p.getByRole('status')).toContainText('damaged')
   await p.goto('/bad-route')
   await expect(p.getByRole('heading', { name: 'Page not found' })).toBeVisible()

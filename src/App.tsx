@@ -72,9 +72,9 @@ function Shell() {
         <div className="wrap spread">
           <Link to="/" aria-label="Arpiji" className="brand">
             <Activity />
-            <svg aria-hidden="true" className="wordmark" viewBox="0 0 78 44">
+            <svg aria-hidden="true" className="wordmark" viewBox="0 0 84 44">
               <text x="2" y="34" fill="currentColor" stroke="none">
-                arpiji
+                ARPIJI
               </text>
             </svg>
           </Link>

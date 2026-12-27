@@ -80,6 +80,7 @@ export const copy = {
   },
   ready: { en: 'Download started', id: 'Unduhan dimulai' },
   app: { en: 'App installation', id: 'Pemasangan aplikasi' },
+  version: { en: 'Version', id: 'Versi' },
   installHint: {
     en: 'If your browser supports installation, use its menu to install Arpiji or add it to the home screen.',
     id: 'Jika peramban mendukung pemasangan, gunakan menu untuk memasang Arpiji atau menambahkannya ke layar utama.',

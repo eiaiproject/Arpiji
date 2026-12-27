@@ -68,6 +68,8 @@ dl > div {
 }
 dt {
   color: var(--muted);
+  flex-shrink: 0;
+  overflow-wrap: normal;
 }
 dd {
   text-align: right;
@@ -85,6 +87,21 @@ dd {
 }
 .onDark {
   color: var(--ink);
+}
+.dialogActions {
+  display: grid;
+  gap: 0.65rem;
+}
+.dialogActions > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+@media (min-width: 24rem) {
+  .dialogActions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.toolsGrid {
+  display: grid;
 }
 table {
   width: 100%;
@@ -118,8 +135,9 @@ td:first-child {
 }
 .poster .brand {
   font-size: 72px;
-  justify-content: center;
-  align-self: flex-start;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 .poster .brand svg {
   width: 70px;
@@ -259,6 +277,13 @@ td:first-child {
   }
   .agenda .slot {
     grid-template-columns: 8rem 1fr;
+  }
+  .toolsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space);
+  }
+  .toolsGrid .line:nth-last-child(-n + 2) {
+    border-bottom: none;
   }
   .agenda .entry {
     grid-template-columns: 1.5fr 1fr;

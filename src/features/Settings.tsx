@@ -16,6 +16,7 @@ import {
   json,
 } from '../services/backup'
 import { Install } from '../Pwa'
+import { appVersion } from '../version'
 function Storage() {
   const { t, run, today, settings, notify } = useApp()
   const nav = useNavigate()
@@ -124,7 +125,7 @@ export default function SettingsPage() {
   return (
     <div className="stack">
       <h1>{t('settings')}</h1>
-      <div className="columns">
+      <div className="columns settingsGrid">
         <div className="stack">
           <section className="stack panel">
             <Select
@@ -180,6 +181,9 @@ export default function SettingsPage() {
             <h2>{t('app')}</h2>
             <p>{t('installHint')}</p>
             <Install />
+            <p className="muted">
+              {t('version')} {appVersion}
+            </p>
           </section>
           <section className="panel stack">
             <h2>{t('privacy')}</h2>

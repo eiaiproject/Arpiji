@@ -132,7 +132,7 @@ export default function Export({ p, index }: { p: Plan; index: number }) {
           <div className="poster" style={{ width, height }} ref={ref}>
             <div className="brand">
               <Activity />
-              arpiji
+              ARPIJI
             </div>
             <h2>{t(layout)}</h2>
             <p>

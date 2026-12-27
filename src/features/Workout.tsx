@@ -143,7 +143,7 @@ export default function WorkoutDialog({
                 <p>{log.notes}</p>
               </>
             )}
-            <div className="row">
+            <div className="dialogActions">
               {!w.skipped && (
                 <Button variant="primary" onClick={() => setMode('record')}>
                   <Check />

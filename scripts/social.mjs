@@ -32,7 +32,7 @@ const icon = (component, size, strokeWidth, color) =>
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
   <rect width="1200" height="630" fill="${ink}"/>
   <g transform="translate(74 60)">${icon(Activity, 62, 2.7, orange)}</g>
-  ${text(display, 'arpiji', 146, 113, 76, '#fafafa', -12)}
+  ${text(display, 'ARPIJI', 146, 113, 76, '#fafafa', -12)}
   ${text(display, 'YOUR RUN.', 74, 262, 142)}
   ${text(display, 'YOUR PACE.', 74, 372, 142)}
   ${text(display, 'YOUR PLAN.', 74, 482, 142, orange)}

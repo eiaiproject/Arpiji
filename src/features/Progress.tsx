@@ -133,12 +133,14 @@ export default function Progress() {
     <div className="stack">
       <div className="spread">
         <h1>{t('progress')}</h1>
-        <Select
-          label={t('filter')}
-          value={period}
-          onChange={filter}
-          items={filters.map((k) => [k, t(k)])}
-        />
+        <div className="inlineSelect">
+          <Select
+            label={t('filter')}
+            value={period}
+            onChange={filter}
+            items={filters.map((k) => [k, t(k)])}
+          />
+        </div>
       </div>
       {!selected.length ? (
         <div className="panel stack">
