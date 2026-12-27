@@ -29,14 +29,22 @@ const nav = [
   ['/progress', 'progress', ChartNoAxesColumn],
   ['/settings', 'settings', Settings2],
 ] as const
+
+function pageTitleKey(pathname: string) {
+  if (pathname === '/') return 'homeTitle'
+  if (pathname === '/plans/new') return 'newPlan'
+  return nav.find(([path]) => path !== '/' && pathname.startsWith(path))?.[1] ?? 'tools'
+}
+
 function Shell() {
   const { t, settings, run } = useApp()
   const loc = useLocation()
   useEffect(() => {
     const query = matchMedia('(prefers-color-scheme: dark)')
     const update = () => {
+      const systemTheme = query.matches ? 'dark' : 'light'
       document.documentElement.dataset.theme =
-        settings.theme === 'system' ? (query.matches ? 'dark' : 'light') : settings.theme
+        settings.theme === 'system' ? systemTheme : settings.theme
       document.documentElement.lang = settings.lang
     }
     update()
@@ -46,13 +54,7 @@ function Shell() {
   useEffect(() => {
     window.scrollTo(0, 0)
     document.getElementById('main')?.focus({ preventScroll: true })
-    const section =
-      nav.find(([path]) =>
-        path === '/' ? loc.pathname === '/' : loc.pathname.startsWith(path),
-      )?.[1] ?? 'tools'
-    document.title =
-      'Arpiji | ' +
-      t(section === 'home' ? 'homeTitle' : loc.pathname === '/plans/new' ? 'newPlan' : section)
+    document.title = 'Arpiji | ' + t(pageTitleKey(loc.pathname))
   }, [loc.pathname, t])
   return (
     <>
