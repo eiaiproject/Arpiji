@@ -1,10 +1,12 @@
-# Arpiji
+# Arpiji v0.1.0
+
+[![Sonar issues](https://img.shields.io/sonar/violations/eiaiproject_Arpiji?server=https%3A%2F%2Fsonarcloud.io&label=Sonar%20issues)](https://sonarcloud.io/project/issues?id=eiaiproject_Arpiji&resolved=false)
+[![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=eiaiproject_Arpiji&metric=alert_status)](https://sonarcloud.io/dashboard?id=eiaiproject_Arpiji)
+[![CI](https://github.com/eiaiproject/Arpiji/actions/workflows/ci.yml/badge.svg)](https://github.com/eiaiproject/Arpiji/actions/workflows/ci.yml)
 
 Arpiji is a bilingual, installable running planner. Plan by weekly distance, duration or frequency, or prepare for a race. The training engine runs locally. No sign-in, backend or AI service is needed.
 
-![Beranda Arpiji](docs/home.png)
-
-[Mobile plan wizard](docs/planner.png) · [Project scope](master.md) · [Architecture](docs/ARCHITECTURE.md) · [Training rules](docs/TRAINING_ENGINE.md) · [Design](docs/DESIGN_SYSTEM.md)
+[Architecture](docs/ARCHITECTURE.md) · [Training rules](docs/TRAINING_ENGINE.md) · [Design](docs/DESIGN_SYSTEM.md)
 
 ## Run locally
 
@@ -28,6 +30,7 @@ npm run preview
 | npm run lint | ESLint and React hook rules |
 | npm run format | Prettier |
 | npm test | Vitest, React Testing Library and fake IndexedDB tests |
+| npm run coverage | Generate coverage/lcov.info for a local SonarScanner run |
 | npm run build | Type-check, bundle and precache |
 | npm run e2e | Playwright against the latest production build, with Chromium, Firefox and WebKit |
 | node scripts/icons.mjs | Regenerate Lucide application assets |
@@ -51,8 +54,10 @@ Import the JSON file, review counts, then choose Merge to add unseen plans and r
 
 ## Technology and release
 
-React, strict TypeScript, Vite, Tailwind and shadcn/ui patterns, Lucide, React Router, Zustand, Dexie, Zod, date-fns, Recharts, dnd-kit, html-to-image and Workbox. Self-hosted Inter and Barlow Condensed fonts support offline use. [Dependency notices](public/notices.txt) and [tool licenses](docs/licenses/).
+React, strict TypeScript, Vite, Tailwind and shadcn/ui patterns, Lucide, React Router, Zustand, Dexie, Zod, date-fns, Recharts, dnd-kit, html-to-image and Workbox. Self-hosted Inter and Barlow Condensed fonts support offline use. Development and production builds generate the icons and dependency notices from the installed packages and [licenses](docs/licenses/).
 
-The service worker needs an initial online load and a secure origin. Browser installation and persistence are conditional. [PWA behavior](docs/PWA.md) · [Cloudflare Pages deployment](docs/DEPLOYMENT.md) · [Checks](docs/DELIVERY_GATE.md) · [Roadmap and limits](docs/ROADMAP.md).
+The service worker needs an initial online load and a secure origin. Browser installation and persistence are conditional. [PWA behavior](docs/PWA.md) · [Cloudflare Pages deployment](docs/DEPLOYMENT.md) · [Roadmap and limits](docs/ROADMAP.md).
+
+SonarQube Cloud uses `.sonarcloud.properties` for automatic analysis. The separate `sonar-project.properties` configures SonarScanner if you switch to CI analysis. Disable automatic analysis before enabling a CI scanner. Only the scanner can import the LCOV report.
 
 Training estimates are general guidance. Review plans against actual recovery and availability. This version does not record GPS, sync with watches or provide specialist trail, medical or ultra coaching.

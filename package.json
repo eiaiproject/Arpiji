@@ -1,9 +1,13 @@
 {
   "name": "arpiji",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
+    "assets": "node scripts/icons.mjs && node scripts/notices.mjs",
+    "predev": "npm run assets",
+    "prebuild": "npm run assets",
+    "coverage": "vitest run --coverage --coverage.reporter=lcov --coverage.reporter=text-summary",
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build",
@@ -42,6 +46,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "fake-indexeddb": "^6.2.9",
