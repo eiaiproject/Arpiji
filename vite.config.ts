@@ -23,7 +23,7 @@ export default defineConfig({
       manifest: {
         name: 'Arpiji',
         short_name: 'Arpiji',
-        description: 'Your personal running planner and toolkit.',
+        description: 'Plan weekly runs, train for races, calculate pace and log workouts offline.',
         start_url: '/',
         scope: '/',
         display: 'standalone',
@@ -42,6 +42,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        globIgnores: ['**/og-image.png'],
         globPatterns: ['**/*.{html,js,css,png,svg,webp,woff2,webmanifest}'],
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,

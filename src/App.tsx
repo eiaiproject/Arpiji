@@ -46,13 +46,13 @@ function Shell() {
   useEffect(() => {
     window.scrollTo(0, 0)
     document.getElementById('main')?.focus({ preventScroll: true })
+    const section =
+      nav.find(([path]) =>
+        path === '/' ? loc.pathname === '/' : loc.pathname.startsWith(path),
+      )?.[1] ?? 'tools'
     document.title =
       'Arpiji | ' +
-      t(
-        nav.find(([path]) =>
-          path === '/' ? loc.pathname === '/' : loc.pathname.startsWith(path),
-        )?.[1] ?? 'tools',
-      )
+      t(section === 'home' ? 'homeTitle' : loc.pathname === '/plans/new' ? 'newPlan' : section)
   }, [loc.pathname, t])
   return (
     <>

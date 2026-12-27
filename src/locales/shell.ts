@@ -1,4 +1,8 @@
 export const copy = {
+  homeTitle: {
+    en: 'Running Training Planner & Pace Calculator',
+    id: 'Perencana Latihan Lari & Kalkulator Pace',
+  },
   home: { en: 'Home', id: 'Beranda' },
   plans: { en: 'Plan', id: 'Rencana' },
   progress: { en: 'Progress', id: 'Progres' },
