@@ -29,7 +29,7 @@ export class Diary extends Dexie {
 }
 export const db = new Diary()
 export async function readDiary(database = db) {
-  return database.transaction('r', database.tables, async () => {
+  const data = await database.transaction('r', database.tables, async () => {
     const [plans, workouts, logs, records, settings] = await Promise.all([
       database.plans.orderBy('updated').reverse().toArray(),
       database.workouts.orderBy('date').toArray(),
@@ -39,6 +39,7 @@ export async function readDiary(database = db) {
     ])
     return { plans, workouts, logs, records, settings: settings ?? defaults(navigator.language) }
   })
+  return data
 }
 export type Data = Awaited<ReturnType<typeof readDiary>>
 export async function saveSettings(s: Settings) {

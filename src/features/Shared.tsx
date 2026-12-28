@@ -7,7 +7,7 @@ import Wizard, { objective } from './Wizard'
 export default function Shared() {
   const { hash, state } = useLocation()
   const { settings, t, dist } = useApp()
-  const [accepted, set] = useState(false)
+  const [accepted, setAccepted] = useState(false)
   let c: Config
   try {
     c = state?.shared ? configSchema.parse(state.shared) : decodeLink(hash, settings.profile)
@@ -24,7 +24,7 @@ export default function Shared() {
         {t('start')} · {c.start}
       </p>
       <div className="row">
-        <Button variant="primary" onClick={() => set(true)}>
+        <Button variant="primary" onClick={() => setAccepted(true)}>
           {t('useConfig')}
         </Button>
         <Button asChild>

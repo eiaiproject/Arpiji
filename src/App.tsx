@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import {
   Activity,
@@ -9,7 +9,7 @@ import {
   Languages,
 } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { readDiary, saveSettings } from './database/db'
+import { db, readDiary, saveSettings } from './database/db'
 import { defaults } from './engine/defaults'
 import { iso } from './engine/calendar'
 import { Context, Button, useApp, Notice, translate } from './ui'
@@ -105,7 +105,7 @@ function Shell() {
         </div>
       </header>
       <main className="wrap" id="main" tabIndex={-1}>
-        <Suspense fallback={<p role="status">{t('loading')}</p>}>
+        <Suspense fallback={<output className="block">{t('loading')}</output>}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/plans" element={<Plans />} />
@@ -144,19 +144,23 @@ function Shell() {
 }
 function Diary() {
   const data = useLiveQuery(() => readDiary(), [])
-  const [today, set] = useState(() => iso(new Date()))
+  const [today, setToday] = useState(() => iso(new Date()))
   useEffect(() => {
-    const id = setInterval(() => set(iso(new Date())), 30000)
+    const id = setInterval(() => setToday(iso(new Date())), 30000)
     return () => clearInterval(id)
   }, [])
-  if (!data)
+  useEffect(() => {
+    db.open().catch((error) => console.error(error))
+  }, [])
+  const value = useMemo(() => (data ? { ...data, today } : null), [data, today])
+  if (!value)
     return (
-      <main className="wrap" role="status">
-        {translate(defaults(navigator.language).lang)('loading')}
+      <main className="wrap">
+        <output>{translate(defaults(navigator.language).lang)('loading')}</output>
       </main>
     )
   return (
-    <Context.Provider value={{ ...data, today }}>
+    <Context.Provider value={value}>
       <Shell />
     </Context.Provider>
   )

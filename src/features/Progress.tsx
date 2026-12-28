@@ -21,11 +21,11 @@ import { recordSchema } from '../engine/model'
 import WorkoutDialog from './Workout'
 function Records() {
   const { records, t, run, today, dist } = useApp()
-  const [open, toggle] = useState(false),
-    [meters, setM] = useState(0),
-    [seconds, setS] = useState(0),
+  const [open, setOpen] = useState(false),
+    [meters, setMeters] = useState(0),
+    [seconds, setSeconds] = useState(0),
     [date, setDate] = useState(today),
-    [notes, set] = useState('')
+    [notes, setNotes] = useState('')
   const best = records.filter(
     (r) => !records.some((a) => a.meters === r.meters && a.seconds < r.seconds),
   )
@@ -33,7 +33,7 @@ function Records() {
     <section className="stack panel">
       <div className="spread">
         <h2>{t('records')}</h2>
-        <Button onClick={() => toggle(true)}>
+        <Button onClick={() => setOpen(true)}>
           <Plus />
           {t('addRecord')}
         </Button>
@@ -60,7 +60,7 @@ function Records() {
         </div>
       ))}
       {open && (
-        <Modal title={t('addRecord')} close={() => toggle(false)}>
+        <Modal title={t('addRecord')} close={() => setOpen(false)}>
           <form
             className="stack"
             onSubmit={async (e) => {
@@ -72,15 +72,15 @@ function Records() {
                   ),
                 )
               ) {
-                toggle(false)
-                setM(0)
-                setS(0)
-                set('')
+                setOpen(false)
+                setMeters(0)
+                setSeconds(0)
+                setNotes('')
               }
             }}
           >
-            <Distance required label={t('distance')} value={meters} change={setM} />
-            <Time required long label={t('duration')} value={seconds} change={setS} />
+            <Distance required label={t('distance')} value={meters} change={setMeters} />
+            <Time required long label={t('duration')} value={seconds} change={setSeconds} />
             <Field
               required
               label={t('date')}
@@ -93,7 +93,7 @@ function Records() {
               label={t('notes')}
               maxLength={2000}
               value={notes}
-              onChange={(e) => set(e.target.value)}
+              onChange={(e) => setNotes(e.target.value)}
             />
             <Button type="submit" variant="primary">
               {t('save')}
@@ -109,7 +109,7 @@ export default function Progress() {
   const [opened, setOpened] = useState('')
   const workout = workouts.find((w) => w.id === opened)
   const plan = plans.find((p) => p.id === workout?.planId)
-  const [period, filter] = useState<Period>('lastFour')
+  const [period, setPeriod] = useState<Period>('lastFour')
   const data = stats(workouts, logs, today, settings.weekStart, period, active?.id)
   const { weeks, monthly, byType, planned, actual, selected, types, completed, count } = data
   const values = weeks.map((w) => ({
@@ -137,7 +137,7 @@ export default function Progress() {
           <Select
             label={t('filter')}
             value={period}
-            onChange={filter}
+            onChange={setPeriod}
             items={filters.map((k) => [k, t(k)])}
           />
         </div>

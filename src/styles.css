@@ -406,8 +406,6 @@ summary {
   min-height: 44px;
   font-weight: 650;
   align-content: center;
-}
-summary {
   list-style: none;
   display: flex;
   align-items: center;

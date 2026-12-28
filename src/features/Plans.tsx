@@ -3,7 +3,7 @@ import { Plus, ChevronRight, Archive, Copy, Trash2, Pencil } from 'lucide-react'
 import { Button, useApp } from '../ui'
 import type { Plan } from '../engine/model'
 import { changePlan, duplicate, removePlan } from '../database/plans'
-export function Manage({ plan: p }: { plan: Plan }) {
+export function Manage({ plan: p }: Readonly<{ plan: Plan }>) {
   const { t, run } = useApp()
   const nav = useNavigate()
   const archived = p.status === 'archived'

@@ -83,6 +83,6 @@ test('installs worker, creates a race plan offline and exports files', async ({
   await p.getByText('Pace calculator').click()
   await p.getByLabel('Distance (km)').fill('5')
   await p.getByRole('textbox', { name: 'Duration (h:mm:ss)' }).fill('0:25:00')
-  await expect(p.locator('output')).toHaveText('5:00 /km')
+  await expect(p.locator('output.stat')).toHaveText('5:00 /km')
   expect(errors).toEqual([])
 })

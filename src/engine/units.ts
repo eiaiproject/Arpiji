@@ -1,6 +1,6 @@
 export function clock(value: number, long = false) {
   const s = Math.round(value)
-  if (!(s >= 0 && isFinite(s))) return '–'
+  if (!(s >= 0 && Number.isFinite(s))) return '–'
   const pad = (x: number) => String(x).padStart(2, '0')
   return (
     (s >= 3600 || long

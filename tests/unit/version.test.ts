@@ -15,5 +15,7 @@ it('keeps one semantic version across code, UI, README and Sonar settings', () =
   expect(lock.version).toBe(pkg.version)
   expect(lock.packages[''].version).toBe(pkg.version)
   expect(read('sonar-project.properties')).toContain('sonar.projectVersion=' + pkg.version)
-  expect(read('README.md')).toContain('# Arpiji v' + pkg.version)
+  const readme = read('README.md')
+  expect(readme).toContain('# Arpiji v' + pkg.version)
+  expect(readme).toContain('Version ' + pkg.version)
 })

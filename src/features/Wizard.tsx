@@ -3,8 +3,15 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { CalendarRange, Flag, Check, ChevronRight, TriangleAlert } from 'lucide-react'
 import { Button, Field, Numeric, Select, useApp } from '../ui'
 import { initial, shift, diff, weekday } from '../engine/calendar'
-import { configSchema, running, type Config, type Settings } from '../engine/model'
-import { assess, generate } from '../engine/generate'
+import {
+  configSchema,
+  running,
+  type Config,
+  type Plan,
+  type Settings,
+  type Workout,
+} from '../engine/model'
+import { assess, generate, type Draft } from '../engine/generate'
 import { sum } from '../engine/workout'
 import { clock } from '../engine/units'
 import {
@@ -21,7 +28,10 @@ const labels = ['goal', 'target', 'profile', 'availability', 'preferences', 'rev
 export function dayName(lang: string, d: number) {
   return new Date(2024, 0, 7 + d).toLocaleDateString(lang, { weekday: 'long' })
 }
-export function WeekStart({ value, change }: { value: 0 | 1; change: (n: 0 | 1) => void }) {
+export function WeekStart({
+  value,
+  change,
+}: Readonly<{ value: 0 | 1; change: (n: 0 | 1) => void }>) {
   const { lang, t } = useApp()
   return (
     <Select
@@ -32,7 +42,7 @@ export function WeekStart({ value, change }: { value: 0 | 1; change: (n: 0 | 1) 
     />
   )
 }
-type FormProps = { c: Config; patch: (change: Partial<Config>) => void }
+type FormProps = Readonly<{ c: Config; patch: (change: Partial<Config>) => void }>
 function Availability({ c, patch }: FormProps) {
   const { lang, t } = useApp()
   const order = c.days.map((_, i) => (i + c.weekStart) % 7)
@@ -88,7 +98,7 @@ function Availability({ c, patch }: FormProps) {
     </>
   )
 }
-function Target({ c, patch, unit }: FormProps & { unit: Settings['unit'] }) {
+function Target({ c, patch, unit }: FormProps & Readonly<{ unit: Settings['unit'] }>) {
   const { t } = useApp()
   const race = c.mode === 'race',
     scale = factor(unit)
@@ -231,36 +241,64 @@ export function objective(
     parts.push(t('frequency') + ' ' + c.runs)
   return parts.join(' · ')
 }
-export default function Wizard({ imported }: { imported?: Config }) {
+function applyChange(c: Config, change: Partial<Config>, settings: Settings, today: string) {
+  if (!change.mode || change.mode === c.mode) return { ...c, ...change }
+  const safe = initial(settings, today, change.mode)
+  const next = { ...c, ...change }
+  const parsed = configSchema.safeParse(next)
+  if (parsed.success) return next
+  for (const issue of parsed.error.issues) {
+    const key = issue.path[0] as keyof Config
+    if (Object.hasOwn(safe, key)) Object.assign(next, { [key]: safe[key] })
+  }
+  return next
+}
+function keepPastAllowed(
+  c: Config,
+  old: Plan | undefined,
+  draft: Draft | null,
+  workouts: Workout[],
+  completedIds: Set<string>,
+  today: string,
+) {
+  if (!old || !draft) return false
+  if (c.start !== old.config.start || c.start >= today) return false
+  if ((draft.weeks.at(-1)?.end ?? '') < today) return false
+  return workouts
+    .filter((w) => w.planId === old.id && w.date < today && !completedIds.has(w.id))
+    .every(
+      (w) =>
+        c.days[weekday(w.date)].state === 'available' && w.seconds <= c.days[weekday(w.date)].limit,
+    )
+}
+function initialStep(imported: Config | undefined, preset: string | null) {
+  if (imported) return 5
+  if (preset) return 1
+  return 0
+}
+function nextLabel(step: number, editing: boolean): 'next' | 'regenerate' | 'generate' {
+  if (step < 5) return 'next'
+  return editing ? 'regenerate' : 'generate'
+}
+export default function Wizard({ imported }: Readonly<{ imported?: Config }>) {
   const { t, today, settings, plans, lang, run, workouts, logs } = useApp()
   const { id } = useParams()
   const [params] = useSearchParams()
   const nav = useNavigate()
   const old = plans.find((p) => p.id === id)
   const preset = params.get('mode')
-  const [step, setStep] = useState(imported ? 5 : preset ? 1 : 0)
+  const [step, setStep] = useState(initialStep(imported, preset))
   const [unit, setUnit] = useState(settings.unit)
   const [busy, setBusy] = useState(false)
   const [future, setFuture] = useState(false)
-  const [c, set] = useState(
+  const [c, setC] = useState(
     () =>
       old?.config ?? imported ?? initial(settings, today, preset === 'race' ? 'race' : 'weekly'),
   )
   const [name, setName] = useState(old?.name ?? '')
   const [error, setError] = useState('')
   const patch = (change: Partial<Config>) => {
-    if (change.mode && change.mode !== c.mode) {
-      const safe = initial(settings, today, change.mode)
-      const next = { ...c, ...change }
-      const parsed = configSchema.safeParse(next)
-      if (!parsed.success) {
-        for (const issue of parsed.error.issues) {
-          const key = issue.path[0] as keyof Config
-          if (Object.hasOwn(safe, key)) Object.assign(next, { [key]: safe[key] })
-        }
-      }
-      set(next)
-    } else set({ ...c, ...change })
+    setC(applyChange(c, change, settings, today))
     setError('')
   }
   const draft = useMemo(
@@ -271,19 +309,7 @@ export default function Wizard({ imported }: { imported?: Config }) {
   const completed = workouts.filter((w) => completedIds.has(w.id))
   const raceBlocked =
     c.mode === 'race' && completed.some((w) => w.date === c.raceDate && w.kind !== 'race')
-  const canKeepPast =
-    !!old &&
-    draft &&
-    c.start === old.config.start &&
-    c.start < today &&
-    (draft.weeks.at(-1)?.end ?? '') >= today &&
-    workouts
-      .filter((w) => w.planId === old.id && w.date < today && !completedIds.has(w.id))
-      .every(
-        (w) =>
-          c.days[weekday(w.date)].state === 'available' &&
-          w.seconds <= c.days[weekday(w.date)].limit,
-      )
+  const canKeepPast = keepPastAllowed(c, old, draft, workouts, completedIds, today)
   const totals =
     draft?.weeks.map(
       (w) =>
@@ -474,7 +500,7 @@ export default function Wizard({ imported }: { imported?: Config }) {
           variant="primary"
           disabled={busy || (step === 5 && (!draft || !!draft.errors.length || raceBlocked))}
         >
-          {step === 5 ? t(old ? 'regenerate' : 'generate') : t('next')}
+          {t(nextLabel(step, !!old))}
           {step < 5 && <ChevronRight />}
         </Button>
       </div>

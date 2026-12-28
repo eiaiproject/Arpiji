@@ -27,8 +27,9 @@ export const quality = [
 export const extra = ['cross', 'strength', 'mobility'] as const
 export const kinds = ['easy', 'recovery', 'long', 'walk', ...quality, ...extra, 'race'] as const
 export type Kind = (typeof kinds)[number]
-export const hard = (kind: Kind) => [...quality, 'long', 'race'].some((k) => k === kind)
-export const running = (kind: Kind) => !extra.some((k) => k === kind)
+const hardKinds: readonly Kind[] = [...quality, 'long', 'race']
+export const hard = (kind: Kind) => hardKinds.includes(kind)
+export const running = (kind: Kind) => !(extra as readonly string[]).includes(kind)
 export const phases = ['base', 'build', 'peak', 'taper', 'raceWeek', 'recover', 'repeat'] as const
 export const flags = [
   'high',

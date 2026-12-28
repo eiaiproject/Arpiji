@@ -29,7 +29,7 @@ export async function savePlan(
   from?: string,
 ) {
   const draft = generate(config)
-  if (draft.errors.length) throw Error(draft.errors.join())
+  if (draft.errors.length) throw new Error(draft.errors.join())
   const id = existing?.id ?? uuid()
   await db.transaction('rw', db.tables, async () => {
     let sessions = draft.sessions
@@ -43,7 +43,7 @@ export async function savePlan(
         config.mode === 'race' &&
         preserved.some((w) => w.date === config.raceDate && w.kind !== 'race')
       )
-        throw Error('Race conflict')
+        throw new Error('Race conflict')
       const occupied = new Set(preserved.map((w) => w.date))
       sessions = sessions.filter((s) => !occupied.has(s.date) && (!from || s.date >= from))
       await db.workouts.bulkDelete(old.filter((w) => !keep(w)).map((w) => w.id))
@@ -117,7 +117,7 @@ export function removePlan(id: string) {
 }
 export async function logWorkout(w: Workout, entry: Omit<Log, 'id' | 'planId' | 'recorded'>) {
   await db.transaction('rw', [db.logs, db.workouts], async () => {
-    if (!(await db.workouts.get(w.id))) throw Error('Missing workout')
+    if (!(await db.workouts.get(w.id))) throw new Error('Missing workout')
     await db.logs.put(logSchema.parse({ ...entry, id: w.id, planId: w.planId, recorded: now() }))
     await db.workouts.update(w.id, { skipped: false })
   })
@@ -131,7 +131,7 @@ export function undo(w: Workout) {
 export function updateWorkout(w: Workout) {
   return db.transaction('rw', [db.workouts, db.plans, db.logs], async () => {
     const p = await db.plans.get(w.planId)
-    if (!p || !validSession(w) || (await db.logs.get(w.id))) throw Error('Invalid workout')
+    if (!p || !validSession(w) || (await db.logs.get(w.id))) throw new Error('Invalid workout')
     const same = await db.workouts.where('[planId+date]').equals([p.id, w.date]).toArray()
     if (
       same.some((s) => s.id !== w.id) ||
@@ -140,7 +140,7 @@ export function updateWorkout(w: Workout) {
       w.date > p.weeks.at(-1)!.end ||
       (w.kind === 'race' && w.date !== p.config.raceDate)
     )
-      throw Error('Conflict')
+      throw new Error('Conflict')
     await db.workouts.put(workoutSchema.parse(w))
   })
 }

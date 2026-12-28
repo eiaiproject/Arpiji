@@ -5,9 +5,9 @@ const compact = (s: string) => s.replaceAll('-', '')
 const escape = (s: string) =>
   s
     .replaceAll('\\', '\\\\')
-    .replaceAll(';', '\\;')
-    .replaceAll(',', '\\,')
-    .replace(/\r\n|\r|\n/g, '\\n')
+    .replaceAll(';', String.raw`\;`)
+    .replaceAll(',', String.raw`\,`)
+    .replace(/\r\n|\r|\n/g, String.raw`\n`)
 function fold(line: string) {
   const enc = new TextEncoder()
   let out = '',

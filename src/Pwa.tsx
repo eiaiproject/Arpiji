@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { Download, WifiOff, X } from 'lucide-react'
 import { create } from 'zustand'
-import { Button, useApp } from './ui'
+import { Button, useApp, useNotice } from './ui'
 import { saveSettings } from './database/db'
 interface Prompt extends Event {
   prompt: () => Promise<void>
@@ -19,7 +19,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 window.addEventListener('appinstalled', () =>
   useInstall.setState({ installed: true, prompt: undefined }),
 )
-export function Install({ banner = false }: { banner?: boolean }) {
+export function Install({ banner = false }: Readonly<{ banner?: boolean }>) {
   const { t, settings, run } = useApp()
   const { installed, prompt } = useInstall()
   if (installed) return banner ? null : <p>{t('installed')}</p>
@@ -56,19 +56,21 @@ export function Install({ banner = false }: { banner?: boolean }) {
 }
 export function Pwa() {
   const { t, notify } = useApp()
-  const [online, set] = useState(navigator.onLine)
+  const [online, setOnline] = useState(navigator.onLine)
   const {
     needRefresh: [refresh],
     updateServiceWorker,
   } = useRegisterSW({
-    onOfflineReady: () => notify(t('cached')),
+    onOfflineReady: () => {
+      if (!useNotice.getState().message) notify(t('cached'))
+    },
     onRegisterError: (e) => {
       console.error(e)
       notify(t('installError'))
     },
   })
   useEffect(() => {
-    const change = () => set(navigator.onLine)
+    const change = () => setOnline(navigator.onLine)
     window.addEventListener('online', change)
     window.addEventListener('offline', change)
     return () => {

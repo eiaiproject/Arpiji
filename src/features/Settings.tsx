@@ -20,21 +20,21 @@ import { appVersion } from '../version'
 function Storage() {
   const { t, run, today, settings, notify } = useApp()
   const nav = useNavigate()
-  const [preview, set] = useState<Backup>(),
-    [persisted, mark] = useState(false)
+  const [preview, setPreview] = useState<Backup>(),
+    [persisted, setPersisted] = useState(false)
   useEffect(() => {
     navigator.storage
       ?.persisted?.()
-      .then(mark)
+      .then(setPersisted)
       .catch((e) => console.error(e))
   }, [])
   async function read(file: File) {
     try {
-      if (file.size > maxFile) throw Error()
+      if (file.size > maxFile) throw new Error('File too large')
       const raw = JSON.parse(await file.text())
       if (raw?.type === 'arpiji-plan')
         return nav('/plans/new', { state: { shared: parseConfig(raw, settings.profile) } })
-      set(validateBackup(raw))
+      setPreview(validateBackup(raw))
     } catch {
       notify(t('invalidFile'))
     }
@@ -42,7 +42,7 @@ function Storage() {
   async function apply(replace: boolean) {
     if (!preview || (replace && !confirm(t('confirmReplace')))) return
     if (await run(() => restore(preview, replace))) {
-      set(undefined)
+      setPreview(undefined)
       nav('/')
     }
   }
@@ -81,7 +81,7 @@ function Storage() {
             onClick={() =>
               run(async () => {
                 const ok = await navigator.storage.persist()
-                mark(ok)
+                setPersisted(ok)
                 notify(t(ok ? 'allowed' : 'denied'))
               }, '')
             }
@@ -91,7 +91,7 @@ function Storage() {
         )
       )}
       {preview && (
-        <Modal title={t('summaryOf')} close={() => set(undefined)}>
+        <Modal title={t('summaryOf')} close={() => setPreview(undefined)}>
           <div className="stack">
             <p>{preview.exportedAt}</p>
             <p>
@@ -116,8 +116,8 @@ function Storage() {
 export default function SettingsPage() {
   const { t, settings, run, notify } = useApp()
   const nav = useNavigate()
-  const [form, set] = useState(settings)
-  const patch = (obj: Partial<Settings>) => set({ ...form, ...obj })
+  const [form, setForm] = useState(settings)
+  const patch = (obj: Partial<Settings>) => setForm({ ...form, ...obj })
   function immediate(obj: Partial<Settings>) {
     patch(obj)
     void run(() => saveSettings({ ...settings, ...obj }), '')

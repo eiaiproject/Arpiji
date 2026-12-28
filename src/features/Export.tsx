@@ -5,26 +5,41 @@ import { calendarFile } from '../services/ical'
 import { json, download, sharedPayload, linkFor } from '../services/backup'
 import { clock } from '../engine/units'
 import { dates } from '../engine/calendar'
-import { type Plan } from '../engine/model'
+import { type Plan, type Workout, type Log } from '../engine/model'
 import { summarize } from './summary'
 import { guidance } from './Workout'
 const sizes = { story: [1080, 1920], square: [1080, 1080], landscape: [1920, 1080] }
-export default function Export({ p, index }: { p: Plan; index: number }) {
+type Scope = 'whole' | 'week' | 'session'
+type Layout = 'weekSummary' | 'weekProgress' | 'raceSummary' | 'planSummary'
+type WeekSummary = ReturnType<typeof summarize>['byWeek'][number]
+function selectedRows(scope: Scope, rows: Workout[], week: WeekSummary, chosen?: Workout) {
+  if (scope === 'whole') return rows
+  if (scope === 'week') return week.scheduled
+  return chosen ? [chosen] : []
+}
+function dayDistance(
+  w: Workout | undefined,
+  log: Log | null | undefined,
+  actual: boolean,
+  dist: (m: number) => string,
+) {
+  if (!w) return ''
+  if (!actual) return dist(w.meters)
+  return log ? dist(log.meters) : '–'
+}
+export default function Export({ p, index }: Readonly<{ p: Plan; index: number }>) {
   const { t, workouts, logs, dist, scale, unit, date, run } = useApp()
-  const [scope, setScope] = useState<'whole' | 'week' | 'session'>('week'),
+  const [scope, setScope] = useState<Scope>('week'),
     [time, setTime] = useState('')
-  const [id, choose] = useState(''),
-    [size, resize] = useState<keyof typeof sizes>('square')
-  const [layout, select] = useState<'weekSummary' | 'weekProgress' | 'raceSummary' | 'planSummary'>(
-    'weekSummary',
-  )
+  const [id, setId] = useState(''),
+    [size, setSize] = useState<keyof typeof sizes>('square')
+  const [layout, setLayout] = useState<Layout>('weekSummary')
   const [width, height] = sizes[size]
   const ref = useRef<HTMLDivElement>(null)
   const { byWeek, rows, entries, total, peak } = summarize(p, workouts, logs)
   const week = byWeek[index]
   const chosen = week.scheduled.find((s) => s.id === id) ?? week.scheduled[0]
-  const selected =
-    scope === 'whole' ? rows : scope === 'week' ? week.scheduled : chosen ? [chosen] : []
+  const selected = selectedRows(scope, rows, week, chosen)
   const link = linkFor(p.config)
   function ics() {
     const file = calendarFile(selected, time, (w) => [
@@ -42,11 +57,15 @@ export default function Export({ p, index }: { p: Plan; index: number }) {
     const { toBlob } = await import('html-to-image')
     await document.fonts.ready
     const blob = await toBlob(ref.current!, { pixelRatio: 1, width, height })
-    if (!blob) throw Error('No image')
+    if (!blob) throw new Error('No image')
     download(blob, 'arpiji-' + layout + '.png')
   }
   const weekly = layout === 'weekSummary' || layout === 'weekProgress'
   const actual = layout === 'weekProgress'
+  let posterMeters: number
+  if (weekly) posterMeters = actual ? week.actual.meters : week.planned.meters
+  else if (layout === 'raceSummary') posterMeters = p.config.raceMeters
+  else posterMeters = total.meters
   return (
     <details className="panel">
       <summary>{t('export')}</summary>
@@ -63,7 +82,7 @@ export default function Export({ p, index }: { p: Plan; index: number }) {
             <Select
               label={t('session')}
               value={chosen.id}
-              onChange={choose}
+              onChange={setId}
               items={week.scheduled.map((w) => [w.id, date(w.date) + ' · ' + t(w.kind)])}
             />
           )}
@@ -76,7 +95,7 @@ export default function Export({ p, index }: { p: Plan; index: number }) {
         </div>
         <small>{t('allDay')}</small>
         {selected.length ? (
-          <Button onClick={() => run(async () => ics(), t('ready'))}>
+          <Button onClick={() => run(() => ics(), t('ready'))}>
             <Download />
             {t('ical')}
           </Button>
@@ -88,7 +107,7 @@ export default function Export({ p, index }: { p: Plan; index: number }) {
           <Select
             label={t('layout')}
             value={layout}
-            onChange={select}
+            onChange={setLayout}
             items={(['weekSummary', 'weekProgress', 'raceSummary', 'planSummary'] as const)
               .filter((k) => k !== 'raceSummary' || p.config.mode === 'race')
               .map((k) => [k, t(k)])}
@@ -96,7 +115,7 @@ export default function Export({ p, index }: { p: Plan; index: number }) {
           <Select
             label={t('size')}
             value={size}
-            onChange={resize}
+            onChange={setSize}
             items={(['story', 'square', 'landscape'] as const).map((k) => [
               k,
               t(k) + ' · ' + sizes[k].join(' × '),
@@ -121,9 +140,7 @@ export default function Export({ p, index }: { p: Plan; index: number }) {
           </>
         )}
         <Button
-          onClick={() =>
-            run(async () => json(sharedPayload(p.config), 'arpiji-plan.json'), t('ready'))
-          }
+          onClick={() => run(() => json(sharedPayload(p.config), 'arpiji-plan.json'), t('ready'))}
         >
           <Download />
           {t('config')}
@@ -140,17 +157,7 @@ export default function Export({ p, index }: { p: Plan; index: number }) {
                 ? date(week.start) + ' / ' + date(week.end)
                 : p.config.start + ' / ' + p.weeks.at(-1)!.end}
             </p>
-            <div className="stat">
-              {dist(
-                weekly
-                  ? actual
-                    ? week.actual.meters
-                    : week.planned.meters
-                  : layout === 'raceSummary'
-                    ? p.config.raceMeters
-                    : total.meters,
-              )}
-            </div>
+            <div className="stat">{dist(posterMeters)}</div>
             {weekly ? (
               dates(week.start, week.end).map((d) => {
                 const w = week.scheduled.find((a) => a.date === d),
@@ -159,7 +166,7 @@ export default function Export({ p, index }: { p: Plan; index: number }) {
                   <div key={d} className="spread">
                     <span>{date(d)}</span>
                     <strong>{w ? t(w.kind) : t('rested')}</strong>
-                    <span>{w ? (actual ? (l ? dist(l.meters) : '–') : dist(w.meters)) : ''}</span>
+                    <span>{dayDistance(w, l, actual, dist)}</span>
                   </div>
                 )
               })

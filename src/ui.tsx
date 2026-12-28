@@ -23,6 +23,7 @@ import { copy as tools } from './locales/tools'
 import { copy as data } from './locales/data'
 import { copy as extra } from './locales/extra'
 const words = { ...shell, ...plan, ...purpose, ...tools, ...data, ...extra }
+const shortDate: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' }
 export type Key = keyof typeof words
 export const translate = (lang: Settings['lang']) => (k: Key) => words[k][lang]
 const en = translate('en'),
@@ -38,13 +39,11 @@ export function useApp() {
   const scale = unit === 'km' ? 1000 : mile
   const show = (meters: number) => Number((meters / scale).toFixed(3))
   const dist = (m: number) => Number((m / scale).toFixed(2)) + ' ' + unit
-  const date = (
-    s: string,
-    options: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' },
-  ) => parseISO(s).toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-GB', options)
+  const date = (s: string, options: Intl.DateTimeFormatOptions = shortDate) =>
+    parseISO(s).toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-GB', options)
   const notify = useNotice.getState().set
   const t = lang === 'id' ? id : en
-  async function run(action: () => Promise<unknown>, success: string = t('saved')) {
+  async function run(action: () => unknown, success: string = t('saved')) {
     try {
       await action()
       if (success) notify(success)
@@ -98,11 +97,11 @@ export function Modal({
   title,
   close,
   children,
-}: {
+}: Readonly<{
   title: string
   close: () => void
   children: ReactNode
-}) {
+}>) {
   const ref = useRef<HTMLDialogElement>(null)
   const { t } = useApp()
   useEffect(() => {
@@ -131,23 +130,19 @@ export function Notice() {
       return () => clearTimeout(timer)
     }
   }, [message, set])
-  return message ? (
-    <div className="notice" role="status">
-      {message}
-    </div>
-  ) : null
+  return message ? <output className="notice">{message}</output> : null
 }
 export function Select<T extends string>({
   label,
   value,
   items,
   onChange,
-}: {
+}: Readonly<{
   label: string
   value: T
   items: readonly (readonly [T, string])[]
   onChange: (v: T) => void
-}) {
+}>) {
   return (
     <label>
       {label}
@@ -177,7 +172,7 @@ export function Numeric({
   max,
   step = 'any',
   required = false,
-}: {
+}: Readonly<{
   label: string
   value: number
   change: (v: number) => void
@@ -185,7 +180,7 @@ export function Numeric({
   max?: number
   step?: number | 'any'
   required?: boolean
-}) {
+}>) {
   const [draft, setDraft] = useState<string | null>(null)
   return (
     <Field

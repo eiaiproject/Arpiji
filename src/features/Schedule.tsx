@@ -24,13 +24,13 @@ function Day({
   log,
   p,
   open,
-}: {
+}: Readonly<{
   day: string
   w?: Workout
   log?: Log
   p: Plan
   open: (w: Workout, target?: string) => void
-}) {
+}>) {
   const { t, today, dist, date, scale, unit } = useApp()
   const disabled = !w || !!log || !!w.skipped || w.kind === 'race'
   const { setNodeRef, transform, listeners } = useDraggable({ id: w?.id ?? day, disabled })
@@ -104,12 +104,12 @@ export default function Schedule() {
     </>
   )
 }
-function Detail({ p }: { p: Plan }) {
+function Detail({ p }: Readonly<{ p: Plan }>) {
   const { t, date, dist, workouts, logs, today, scale, unit } = useApp()
   const index = weekIndex(p, today)
-  const [i, set] = useState(index),
-    [grid, toggle] = useState(false)
-  const [open, select] = useState<{ w: Workout; target?: string }>()
+  const [i, setI] = useState(index),
+    [grid, setGrid] = useState(false)
+  const [open, setOpen] = useState<{ w: Workout; target?: string }>()
   const { byWeek, total, rows, entries, peak } = summarize(p, workouts, logs)
   const week = byWeek[i] ?? byWeek[index],
     c = p.config
@@ -140,14 +140,14 @@ function Detail({ p }: { p: Plan }) {
             <h2>{t(week.cutback && week.phase !== 'recover' ? 'cutback' : week.phase)}</h2>
           </div>
           <div className="row">
-            <Button aria-label={t('previous')} disabled={i === 0} onClick={() => set(i - 1)}>
+            <Button aria-label={t('previous')} disabled={i === 0} onClick={() => setI(i - 1)}>
               <ChevronLeft />
             </Button>
-            <Button onClick={() => set(index)}>{t('thisWeek')}</Button>
+            <Button onClick={() => setI(index)}>{t('thisWeek')}</Button>
             <Button
               aria-label={t('next')}
               disabled={i === byWeek.length - 1}
-              onClick={() => set(i + 1)}
+              onClick={() => setI(i + 1)}
             >
               <ChevronRight />
             </Button>
@@ -157,7 +157,7 @@ function Detail({ p }: { p: Plan }) {
           <strong>
             {dist(week.planned.meters)} · {clock(week.planned.seconds, true)}
           </strong>
-          <Button variant="ghost" onClick={() => toggle(!grid)}>
+          <Button variant="ghost" onClick={() => setGrid(!grid)}>
             {grid ? <List /> : <CalendarDays />}
             {t(grid ? 'list' : 'calendar')}
           </Button>
@@ -166,7 +166,7 @@ function Detail({ p }: { p: Plan }) {
           sensors={sensors}
           onDragEnd={({ active, over }) => {
             const w = rows.find((r) => r.id === active.id)
-            if (w && over) select({ w, target: String(over.id) })
+            if (w && over) setOpen({ w, target: String(over.id) })
           }}
         >
           <div className={grid ? 'calendar' : 'agenda'}>
@@ -179,7 +179,7 @@ function Detail({ p }: { p: Plan }) {
                   day={d}
                   w={w}
                   log={w ? entries.get(w.id) : undefined}
-                  open={(w, target) => select({ w, target })}
+                  open={(w, target) => setOpen({ w, target })}
                 />
               )
             })}
@@ -224,7 +224,7 @@ function Detail({ p }: { p: Plan }) {
           plan={p}
           workout={open.w}
           moveTo={open.target}
-          close={() => select(undefined)}
+          close={() => setOpen(undefined)}
         />
       )}
     </div>

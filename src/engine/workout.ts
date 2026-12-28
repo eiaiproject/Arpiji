@@ -31,6 +31,36 @@ export function effort(kind: Kind, profile: Profile) {
   const [ratio] = levels[kind]
   return Math.min(3600, Math.max(120, easy(profile) || 450)) * ratio
 }
+type Block = [Session['steps'][number]['part'], number, number]
+const repKinds = ['interval', 'fartlek', 'hill', 'strides']
+const isQuality = (kind: Kind) => (quality as readonly string[]).includes(kind)
+const isReps = (kind: Kind) => repKinds.includes(kind)
+function repBlocks(kind: Kind, seconds: number, mid: number, warm: number): Block[] {
+  const count = Math.min(
+    kind === 'walk' ? 40 : 8,
+    Math.max(2, Math.floor(mid / (kind === 'walk' ? 120 : 240))),
+  )
+  const recovery = Math.min(90, Math.floor((mid / count) * 0.4))
+  const work = kind === 'strides' ? 20 : Math.floor(mid / count) - recovery
+  return [
+    ['warm', warm, 1],
+    ['main', work, count],
+    [kind === 'walk' ? 'walkBreak' : 'restInterval', recovery, count],
+    ['cool', seconds - warm - (work + recovery) * count, 1],
+  ]
+}
+function timeBlocks(kind: Kind, seconds: number): Block[] {
+  if (!(isQuality(kind) || kind === 'walk') || seconds < 120) return [['main', seconds, 1]]
+  const warm = Math.min(600, Math.floor(seconds * 0.2))
+  const cool = Math.min(480, Math.floor(seconds * 0.15))
+  const mid = seconds - warm - cool
+  if (isReps(kind) || kind === 'walk') return repBlocks(kind, seconds, mid, warm)
+  return [
+    ['warm', warm, 1],
+    ['main', mid, 1],
+    ['cool', cool, 1],
+  ]
+}
 export function compose(
   date: string,
   kind: Kind,
@@ -40,46 +70,18 @@ export function compose(
 ): Session {
   const pace = effort(kind, profile)
   const [, low, high] = levels[kind]
-  const blocks: [Session['steps'][number]['part'], number, number][] = []
-  const reps = ['interval', 'fartlek', 'hill', 'strides'].includes(kind)
-  if ((quality.some((k) => k === kind) || kind === 'walk') && seconds >= 120) {
-    const warm = Math.min(600, Math.floor(seconds * 0.2)),
-      cool = Math.min(480, Math.floor(seconds * 0.15))
-    const mid = seconds - warm - cool
-    blocks.push(['warm', warm, 1])
-    if (reps || kind === 'walk') {
-      const count = Math.min(
-        kind === 'walk' ? 40 : 8,
-        Math.max(2, Math.floor(mid / (kind === 'walk' ? 120 : 240))),
-      )
-      const recovery = Math.min(90, Math.floor((mid / count) * 0.4))
-      const work = kind === 'strides' ? 20 : Math.floor(mid / count) - recovery
-      blocks.push(
-        ['main', work, count],
-        [kind === 'walk' ? 'walkBreak' : 'restInterval', recovery, count],
-        ['cool', seconds - warm - (work + recovery) * count, 1],
-      )
-    } else blocks.push(['main', mid, 1], ['cool', cool, 1])
-  } else blocks.push(['main', seconds, 1])
   let used = 0
-  const steps = blocks.map(([part, time, n], i) => {
+  const steps = timeBlocks(kind, seconds).map(([part, time, reps], i, blocks) => {
     const m =
       i === blocks.length - 1 ? Math.max(0, meters - used) : Math.floor((meters * time) / seconds)
-    used += m * n
-    return { part, seconds: time, meters: m, reps: n }
+    used += m * reps
+    return { part, seconds: time, meters: m, reps }
   })
-  return {
-    date,
-    kind,
-    meters,
-    seconds,
-    steps,
-    rpe: [low, high],
-    pace:
-      running(kind) && easy(profile) && !['hill', 'walk'].includes(kind)
-        ? [Math.round(pace * 0.95), Math.round(pace * 1.06)]
-        : null,
-  }
+  const paceRange: [number, number] | null =
+    running(kind) && easy(profile) && !['hill', 'walk'].includes(kind)
+      ? [Math.round(pace * 0.95), Math.round(pace * 1.06)]
+      : null
+  return { date, kind, meters, seconds, steps, rpe: [low, high], pace: paceRange }
 }
 export function validSession(w: Session) {
   const totals = sum(

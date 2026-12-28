@@ -1,7 +1,8 @@
 export function calculate(meters: number, seconds: number, pace: number, scale: number) {
   const distance = meters || (seconds * scale) / pace
   const duration = seconds || (distance * pace) / scale
-  if (!isFinite(distance) || !isFinite(duration) || duration <= 0 || distance <= 0) return null
+  if (!Number.isFinite(distance) || !Number.isFinite(duration) || duration <= 0 || distance <= 0)
+    return null
   return {
     distance,
     duration,
@@ -20,7 +21,7 @@ export function splits(
   mode: 'even' | 'positive' | 'negative',
 ) {
   if (!(m > 0 && m <= 1000000 && seconds > 0 && scale >= 1000)) return []
-  const gradient = mode === 'even' ? 0 : mode === 'positive' ? 0.05 : -0.05
+  const gradient = { even: 0, positive: 0.05, negative: -0.05 }[mode]
   const elapsed = (x: number) => seconds * x * (1 + gradient * (x - 1))
   return Array.from({ length: Math.ceil(m / scale) }, (_, i) => {
     const end = Math.min((i + 1) * scale, m),

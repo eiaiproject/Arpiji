@@ -1,4 +1,4 @@
-# Arpiji v0.2.0
+# Arpiji v0.2.1
 
 [![Sonar issues](https://img.shields.io/sonar/violations/eiaiproject_Arpiji?server=https%3A%2F%2Fsonarcloud.io&label=Sonar%20issues)](https://sonarcloud.io/project/issues?id=eiaiproject_Arpiji&resolved=false)
 [![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=eiaiproject_Arpiji&metric=alert_status)](https://sonarcloud.io/dashboard?id=eiaiproject_Arpiji)
@@ -15,7 +15,7 @@ Arpiji is a bilingual, installable running planner and pace toolkit. It builds w
 - **Plan management.** Keep several plans with one Active plan at a time. Manage plan offers Edit, Activate, Rename, Duplicate, Archive or Restore, and Delete. Editing a plan and choosing Regenerate plan replaces unfinished sessions while completed workouts and their logs stay. Regenerate from today only keeps earlier sessions in place.
 - **Progress.** Compare planned and logged training with period filters, weekly distance charts, the longest logged long run per week, distance and duration totals, monthly distance, workouts by type, a Training history list and Personal records. Add result stores personal bests explicitly.
 - **Running tools.** Pace calculator, Finish time, Race predictor, Split calculator, Unit converter and RPE guide. Calculators support metric and imperial units.
-- **Export and sharing.** Download an `.ics` calendar for the entire plan, one week or one workout, with an optional start time (a blank time creates all-day events). Export PNG summaries as Weekly schedule, Weekly progress, Race preparation (race plans) or Plan summary in Story (1080 × 1920), Square (1080 × 1080) or Landscape (1920 × 1080) size. Copy a settings link when the settings fit in a URL (up to 2000 characters) or download plan settings as JSON. Shared settings leave out the runner profile, logs, records and notes.
+- **Export and sharing.** Download an `.ics` calendar for the entire plan, one week or one workout, with an optional start time (a blank time creates all-day events). Export PNG summaries as Weekly schedule, Weekly progress, Race preparation (race plans) or Plan summary in Story (1080 × 1920), Square (1080 × 1080) or Landscape (1920 × 1080) size. Copy a settings link when the encoded payload is up to 2000 characters or download plan settings as JSON. Shared settings leave out the runner profile, logs, records and notes.
 - **Backups.** Download a JSON backup, preview its counts on import, then choose Merge to add unseen plans and records or Replace all to overwrite local data after confirmation.
 - **Offline app.** Install Arpiji where the browser supports installation and use the cached app offline after the first online visit. Updates load only after you confirm the reload prompt.
 - **Preferences.** English and Bahasa Indonesia, kilometres and miles, Monday or Sunday week start, and light, dark or system appearance.
@@ -59,13 +59,13 @@ Install the Playwright browsers once:
 npx playwright install chromium firefox webkit
 ```
 
-`npm run e2e` runs every spec in Chromium and the core scenario in Firefox and WebKit. Without `TEST_URL`, Playwright starts `npm run preview` on `127.0.0.1:4181` and reuses a preview that is already running locally (not in CI). Set `TEST_URL` to test another production preview. Tests use isolated browser contexts; the offline scenario restores and clears its own test storage. The layout spec checks several routes for horizontal overflow from 320 to 1440 px and runs automated accessibility checks (axe, WCAG 2.0 to 2.2 A/AA) in Chromium.
+`npm run e2e` runs every spec in Chromium and the core scenario in Firefox and WebKit. Without `TEST_URL`, Playwright starts `npm run preview` on `127.0.0.1:4181` and reuses a preview that is already running locally (not in CI). Set `TEST_URL` to test another production preview. Tests use isolated browser contexts; the offline scenario restores and clears its own test storage. The layout spec checks several routes for horizontal overflow from 320 to 1440 px and runs automated accessibility checks (axe, WCAG 2.0 A/AA, WCAG 2.1 AA and WCAG 2.2 AA) in Chromium.
 
 ## Using Arpiji
 
 1. **Create a plan.** Choose Weekly planner or Race planner. Enter the goal, recent training, runner profile, available training days, daily time limits and rest days, then choose workout preferences. Review warnings, go back to adjust the target if needed, and select Generate plan.
 2. **Follow the schedule.** The new plan becomes Active. Open it from the Home dashboard or Plan page to view the current week, switch weeks, change between Calendar and List views, and open a workout for guidance or to log, reschedule, skip or undo it.
-3. **Review progress.** Progress compares scheduled and logged training for the selected period and active plan. Add explicit personal bests in Personal records.
+3. **Review progress.** In Progress, choose a period or choose Active to limit the view to your active plan. Add explicit personal bests in Personal records.
 4. **Export and share.** On a plan page, expand Export and share to download a calendar file or PNG, copy a settings link or download plan settings as JSON. Anyone with the link or file can review the goals and availability; they provide their own profile.
 5. **Import.** In Settings under Data and backups, choose Import JSON. A backup opens a preview with counts and Merge or Replace all. A shared plan settings file opens the review page.
 6. **Adjust preferences.** In Settings choose Language, Appearance, Distance unit and Start of week, edit the runner profile and workout preferences, install the app, request persistent storage or clear all data.
@@ -94,7 +94,7 @@ The app is a static build in `dist/` and deploys to Cloudflare Pages with Node 2
 
 ## Versioning
 
-Arpiji uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`). `package.json` is the single source of truth. The build injects its version into the interface: Settings shows `Version 0.2.0` in the App installation panel. `package-lock.json`, `sonar-project.properties` and this README carry the same version. `tests/unit/version.test.ts` and the Settings end-to-end check fail when these values drift apart. Before 1.0.0, minor releases add features or visible interface changes, and patch releases contain fixes only.
+Arpiji uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`). `package.json` is the single source of truth. The build injects its version into the interface: Settings shows `Version 0.2.1` in the App installation panel. `package-lock.json`, `sonar-project.properties` and this README carry the same version. `tests/unit/version.test.ts` and the Settings end-to-end check fail when these values drift apart. Before 1.0.0, minor releases add features or visible interface changes, and patch releases contain fixes only.
 
 ## Limitations
 

@@ -3,20 +3,22 @@ import { Field, Numeric, Select, useApp } from '../ui'
 import { clock, parseClock } from '../engine/units'
 import { kinds, mile, races, type Settings, type Profile } from '../engine/model'
 export const factor = (unit: Settings['unit']) => (unit === 'mi' ? mile : 1000)
+const raceLabels: Record<string, string> = { '21.1K': '21.0975 km', '42.2K': '42.195 km' }
 export function Time({
   value,
   label,
   change,
   required = false,
   long = false,
-}: {
+}: Readonly<{
   value: number
   label: string
   change: (v: number) => void
   required?: boolean
   long?: boolean
-}) {
-  const [edit, set] = useState<string | null>(null)
+}>) {
+  const [edit, setEdit] = useState<string | null>(null)
+  const limit = long ? 604800 : 3600
   return (
     <Field
       label={label + (long ? ' (h:mm:ss)' : ' (m:ss)')}
@@ -25,17 +27,15 @@ export function Time({
       value={edit ?? (value ? clock(value, long) : '')}
       pattern={long ? '[0-9]{1,3}:[0-5][0-9]:[0-5][0-9]' : '[0-9]{1,3}:[0-5][0-9]'}
       onChange={(e) => {
-        set(e.target.value)
+        setEdit(e.target.value)
         const seconds = parseClock(e.target.value)
         e.target.setCustomValidity(
-          e.target.value && (!seconds || seconds > (long ? 604800 : 3600))
-            ? '1 – ' + (long ? '604800' : '3600') + ' s'
-            : '',
+          e.target.value && (!seconds || seconds > limit) ? '1 – ' + limit + ' s' : '',
         )
         change(seconds)
       }}
       onBlur={(e) => {
-        if (e.currentTarget.validity.valid) set(null)
+        if (e.currentTarget.validity.valid) setEdit(null)
       }}
     />
   )
@@ -47,14 +47,14 @@ export function Distance({
   unit,
   required = false,
   max = 1000000,
-}: {
+}: Readonly<{
   value: number
   label: string
   change: (m: number) => void
   unit?: Settings['unit']
   required?: boolean
   max?: number
-}) {
+}>) {
   const { unit: current } = useApp()
   const u = unit ?? current,
     scale = factor(u)
@@ -73,28 +73,25 @@ export function RaceDistance({
   value,
   change,
   unit,
-}: {
+}: Readonly<{
   value: number
   change: (m: number) => void
   unit?: Settings['unit']
-}) {
+}>) {
   const { t } = useApp()
   const opts = Object.entries(races)
-  const [custom, set] = useState(!opts.some(([, m]) => m === value))
+  const [custom, setCustom] = useState(!opts.some(([, m]) => m === value))
   return (
     <>
       <Select
         label={t('raceDistance')}
         value={custom ? 'custom' : String(value)}
         items={[
-          ...opts.map(
-            ([k, m]) =>
-              [String(m), k === '21.1K' ? '21.0975 km' : k === '42.2K' ? '42.195 km' : k] as const,
-          ),
+          ...opts.map(([k, m]) => [String(m), raceLabels[k] ?? k] as const),
           ['custom', t('custom')],
         ]}
         onChange={(s) => {
-          set(s === 'custom')
+          setCustom(s === 'custom')
           change(s === 'custom' ? 0 : Number(s))
         }}
       />
@@ -114,10 +111,10 @@ export function RaceDistance({
 export function Unit({
   value,
   change,
-}: {
+}: Readonly<{
   value: Settings['unit']
   change: (v: Settings['unit']) => void
-}) {
+}>) {
   const { t } = useApp()
   return (
     <Select
@@ -135,11 +132,11 @@ export function Runner({
   value: p,
   unit,
   change,
-}: {
+}: Readonly<{
   value: Profile
   unit: Settings['unit']
   change: (p: Profile) => void
-}) {
+}>) {
   const { t } = useApp()
   const update = (obj: Partial<Profile>) => change({ ...p, ...obj })
   const scale = factor(unit)
@@ -211,10 +208,10 @@ type Preferences = Pick<Settings, 'types' | 'intensity'>
 export function PreferencesForm({
   value,
   change,
-}: {
+}: Readonly<{
   value: Preferences
   change: (patch: Partial<Preferences>) => void
-}) {
+}>) {
   const { t } = useApp()
   return (
     <>

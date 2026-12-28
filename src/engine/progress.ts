@@ -12,6 +12,12 @@ export const filters = [
   'active',
 ] as const
 export type Period = (typeof filters)[number]
+function periodEnd(period: Period, current: string, today: string) {
+  if (period === 'lastWeek') return shift(current, -1)
+  if (period === 'thisWeek' || period === 'lastFour') return shift(current, 6)
+  if (period === 'month' || period === 'threeMonths') return today
+  return '9999-12-31'
+}
 export function stats(
   workouts: Workout[],
   logs: Log[],
@@ -30,14 +36,7 @@ export function stats(
     all: '',
     active: '',
   }[period]
-  const to =
-    period === 'lastWeek'
-      ? shift(current, -1)
-      : period === 'thisWeek' || period === 'lastFour'
-        ? shift(current, 6)
-        : period === 'month' || period === 'threeMonths'
-          ? today
-          : '9999-12-31'
+  const to = periodEnd(period, current, today)
   const included = (a: { date: string; planId: string }) =>
     a.date >= from && a.date <= to && (period !== 'active' || (!!id && a.planId === id))
   const types = new Map(workouts.map((w) => [w.id, w.kind]))

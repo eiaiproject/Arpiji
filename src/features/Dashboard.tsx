@@ -8,17 +8,17 @@ import { clock } from '../engine/units'
 import { Install } from '../Pwa'
 import { summarize, weekIndex } from './summary'
 import WorkoutDialog, { status } from './Workout'
-export default function Dashboard({ plan: p }: { plan: Plan }) {
+export default function Dashboard({ plan: p }: Readonly<{ plan: Plan }>) {
   const { t, dist, workouts, logs, today, date } = useApp()
   const i = weekIndex(p, today)
   const { byWeek, entries, rows } = summarize(p, workouts, logs)
   const week = byWeek[i]
   const current = rows.find((w) => w.date === today),
     next = rows.find((w) => w.date > today && !w.skipped && !entries.has(w.id))
-  const [open, set] = useState<Workout | undefined>(
+  const [open, setOpen] = useState<Workout | undefined>(
     location.search.includes('today=1') ? current : undefined,
   )
-  const [record, logging] = useState(false)
+  const [record, setRecord] = useState(false)
   const days = diff(p.config.raceDate, today)
   const link = '/plans/' + p.id
   return (
@@ -43,15 +43,15 @@ export default function Dashboard({ plan: p }: { plan: Plan }) {
                   <Button
                     variant="primary"
                     onClick={() => {
-                      logging(true)
-                      set(current)
+                      setRecord(true)
+                      setOpen(current)
                     }}
                   >
                     <Check />
                     {t('record')}
                   </Button>
                 )}
-                <Button className="onDark" onClick={() => set(current)}>
+                <Button className="onDark" onClick={() => setOpen(current)}>
                   {t('details')}
                 </Button>
               </div>
@@ -96,7 +96,7 @@ export default function Dashboard({ plan: p }: { plan: Plan }) {
         <section>
           <h2>{t('upcoming')}</h2>
           {next ? (
-            <button className="line" onClick={() => set(next)}>
+            <button className="line" onClick={() => setOpen(next)}>
               <CalendarDays />
               <span>
                 {t(next.kind)}
@@ -134,8 +134,8 @@ export default function Dashboard({ plan: p }: { plan: Plan }) {
           workout={open}
           record={record}
           close={() => {
-            logging(false)
-            set(undefined)
+            setRecord(false)
+            setOpen(undefined)
           }}
         />
       )}
