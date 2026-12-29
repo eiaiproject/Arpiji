@@ -72,6 +72,20 @@ it('checks varied availability and capacity', () => {
     }
   }
 })
+it('ends a weekly plan exactly on the chosen end date', () => {
+  const cfg = {
+    ...initial(defaults('en'), '2026-01-05', 'weekly'),
+    weeks: 2,
+    endDate: '2026-01-14',
+  }
+  const a = generate(cfg)
+  expect(a.errors).toEqual([])
+  expect(a.weeks).toHaveLength(2)
+  expect(a.weeks.at(-1)?.start).toBe('2026-01-12')
+  expect(a.weeks.at(-1)?.end).toBe('2026-01-14')
+  expect(a.sessions.some((w) => w.date >= '2026-01-12')).toBe(true)
+  expect(a.sessions.every((w) => w.date <= '2026-01-14')).toBe(true)
+})
 it('reports infeasible goals and rejects invalid dates and distances', () => {
   expect(generate({ ...c, mode: 'race', raceDate: c.start }).errors).toContain('restConflict')
   expect(generate({ ...c, meters: 200000 }).warnings).toContain('high')

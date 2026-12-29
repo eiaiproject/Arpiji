@@ -25,7 +25,13 @@ function weekPhase(
 export function calendar(c: Config) {
   const race = c.mode === 'race'
   const start = first(c.start, c.weekStart)
-  const count = race ? Math.floor(diff(c.raceDate, start) / 7) + 1 : c.weeks
+  const maxEnd = shift(start, 51 * 7 + 6)
+  const weeklyEnd =
+    !race && c.endDate && c.endDate >= c.start && c.endDate <= maxEnd ? c.endDate : undefined
+  let count = c.weeks
+  if (race) count = Math.floor(diff(c.raceDate, start) / 7) + 1
+  else if (weeklyEnd) count = Math.floor(diff(weeklyEnd, start) / 7) + 1
+  const finalEnd = race ? c.raceDate : weeklyEnd
   const taper = Math.min(Math.max(0, count - 2), taperWeeks(c))
   const weeks: Week[] = []
   for (let i = 0; i < count; i++) {
@@ -34,7 +40,7 @@ export function calendar(c: Config) {
     const phase = weekPhase(c, race, i, count, taper)
     weeks.push({
       start: i === 0 ? c.start : from,
-      end: race && left === 0 ? c.raceDate : shift(from, 6),
+      end: left === 0 && finalEnd ? finalEnd : shift(from, 6),
       phase,
       cutback: (i + 1) % 4 === 0 && (phase === 'base' || phase === 'build'),
     })

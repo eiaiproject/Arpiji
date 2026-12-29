@@ -1,4 +1,4 @@
-# Arpiji v0.3.0
+# Arpiji v0.3.1
 
 [![Sonar issues](https://img.shields.io/sonar/violations/eiaiproject_Arpiji?server=https%3A%2F%2Fsonarcloud.io&label=Sonar%20issues)](https://sonarcloud.io/project/issues?id=eiaiproject_Arpiji&resolved=false)
 [![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=eiaiproject_Arpiji&metric=alert_status)](https://sonarcloud.io/dashboard?id=eiaiproject_Arpiji)
@@ -10,7 +10,7 @@ Arpiji is a bilingual, installable running planner and pace toolkit. It builds w
 
 ## Features
 
-- **Weekly and race plans.** The planner builds a schedule from a start date and end date with a weekly target (distance, duration or frequency), or for a race date and distance. Repeating plans cover up to 52 weeks, and race plans use base, build, peak, taper, race-week and recovery phases when the schedule allows. The app warns about high targets, tight time limits, rest-day conflicts, close hard sessions and other feasibility limits.
+- **Weekly and race plans.** The planner builds a schedule from a start date to an exact end date with a weekly target (distance, duration or frequency), or for a race date and distance. Repeating plans cover up to 52 weeks, and race plans use base, build, peak, taper, race-week and recovery phases when the schedule allows. The app warns about high targets, tight time limits, rest-day conflicts, close hard sessions and other feasibility limits.
 - **Schedule and workouts.** Each plan opens on a weekly schedule with Calendar and List views. Switch weeks, drag or reschedule sessions, skip a workout or restore its original session. Open any workout to read its steps and guidance. Log the completed run with distance, duration, perceived effort, optional average heart rate and notes; logs can be edited or undone.
 - **Plan management.** Keep several plans with one Active plan at a time. Manage plan offers Edit, Activate, Rename, Duplicate, Archive or Restore, and Delete. Editing a plan and choosing Regenerate plan replaces unfinished sessions while completed workouts and their logs stay. Regenerate from today only keeps earlier sessions in place.
 - **Progress.** Compare planned and logged training with period filters, weekly distance charts, the longest logged long run per week, distance and duration totals, monthly distance, workouts by type, a Training history list and Personal records. Add result stores personal bests explicitly.
@@ -94,7 +94,7 @@ The app is a static build in `dist/` and deploys to Cloudflare Pages with Node 2
 
 ## Versioning
 
-Arpiji uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`). `package.json` is the single source of truth. The build injects its version into the interface: Settings shows `Version 0.3.0` in the App installation panel. `package-lock.json`, `sonar-project.properties` and this README carry the same version. `tests/unit/version.test.ts` and the Settings end-to-end check fail when these values drift apart. Before 1.0.0, minor releases add features or visible interface changes, and patch releases contain fixes only.
+Arpiji uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`). `package.json` is the single source of truth. The build injects its version into the interface: Settings shows `Version 0.3.1` in the App installation panel. `package-lock.json`, `sonar-project.properties` and this README carry the same version. `tests/unit/version.test.ts` and the Settings end-to-end check fail when these values drift apart. Before 1.0.0, minor releases add features or visible interface changes, and patch releases contain fixes only.
 
 ## Limitations
 

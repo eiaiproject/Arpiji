@@ -119,8 +119,8 @@ export const copy = {
     id: 'Sesi berat terlalu berdekatan. Sisipkan hari ringan di antaranya.',
   },
   partial: {
-    en: 'A partial week has fewer sessions. Check the start and race dates.',
-    id: 'Minggu yang tidak penuh memiliki lebih sedikit sesi. Periksa tanggal mulai dan lomba.',
+    en: 'A partial week has fewer sessions. Check the start, race or end date.',
+    id: 'Minggu yang tidak penuh memiliki lebih sedikit sesi. Periksa tanggal mulai, tanggal lomba, atau tanggal selesai.',
   },
   noPace: {
     en: 'Use perceived effort. Time and distance conversions assume 7:30 min/km until you add a pace or result.',

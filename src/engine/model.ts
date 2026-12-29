@@ -79,6 +79,7 @@ export const configSchema = prefs.extend({
   runs: frequency,
   repeat: z.boolean(),
   weeks: z.int().min(1).max(52),
+  endDate: z.iso.date().optional(),
   raceMeters: distance.min(100).max(200000),
   raceDate: z.iso.date(),
   targetTime: duration,

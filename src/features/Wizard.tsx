@@ -99,23 +99,42 @@ function Availability({ c, patch }: FormProps) {
   )
 }
 function planEnd(c: Config) {
-  return c.start ? shift(first(c.start, c.weekStart), (c.weeks - 1) * 7 + 6) : ''
+  if (!c.start) return ''
+  if (c.mode === 'weekly' && c.endDate) return c.endDate
+  return shift(first(c.start, c.weekStart), (c.weeks - 1) * 7 + 6)
 }
 function planEndMax(c: Config) {
   return c.start ? shift(first(c.start, c.weekStart), 51 * 7 + 6) : undefined
 }
+function normalize(c: Config): Config {
+  if (c.mode !== 'weekly' || !c.start) return c
+  const base = first(c.start, c.weekStart)
+  const max = shift(base, 51 * 7 + 6)
+  const end = c.endDate ?? planEnd(c)
+  const low = end < c.start ? c.start : end
+  const endDate = low > max ? max : low
+  const weeks = Math.floor(diff(endDate, base) / 7) + 1
+  return c.weeks === weeks && c.endDate === endDate ? c : { ...c, weeks, endDate }
+}
 function changeStart(c: Config, start: string): Partial<Config> {
-  if (!start) return { start }
-  const end = planEnd(c)
+  if (!start || c.mode !== 'weekly') return { start }
+  const end = c.endDate ?? planEnd(c)
   if (!end) return { start }
-  const span = Math.floor(diff(end, first(start, c.weekStart)) / 7) + 1
-  return end >= start && span >= 1 && span <= 52 ? { start, weeks: span } : { start }
+  const base = first(start, c.weekStart)
+  const max = shift(base, 51 * 7 + 6)
+  const span = Math.floor(diff(end, base) / 7) + 1
+  return end >= start && end <= max && span >= 1 && span <= 52
+    ? { start, weeks: span, endDate: end }
+    : { start, endDate: shift(base, (c.weeks - 1) * 7 + 6) }
 }
 function changeEnd(c: Config, end: string): Partial<Config> {
-  if (!end || !c.start) return {}
+  if (!end || !c.start || c.mode !== 'weekly') return {}
   const base = first(c.start, c.weekStart)
-  const weeks = Math.min(52, Math.max(1, Math.floor(diff(end, base) / 7) + 1))
-  return { weeks }
+  const max = shift(base, 51 * 7 + 6)
+  const low = end < c.start ? c.start : end
+  const endDate = low > max ? max : low
+  const weeks = Math.floor(diff(endDate, base) / 7) + 1
+  return { weeks, endDate }
 }
 function Target({ c, patch, unit }: FormProps & Readonly<{ unit: Settings['unit'] }>) {
   const { t } = useApp()
@@ -261,16 +280,17 @@ export function objective(
   return parts.join(' · ')
 }
 function applyChange(c: Config, change: Partial<Config>, settings: Settings, today: string) {
-  if (!change.mode || change.mode === c.mode) return { ...c, ...change }
+  if (!change.mode || change.mode === c.mode) return normalize({ ...c, ...change })
   const safe = initial(settings, today, change.mode)
   const next = { ...c, ...change }
+  if (next.mode === 'race') delete next.endDate
   const parsed = configSchema.safeParse(next)
-  if (parsed.success) return next
+  if (parsed.success) return normalize(next)
   for (const issue of parsed.error.issues) {
     const key = issue.path[0] as keyof Config
     if (Object.hasOwn(safe, key)) Object.assign(next, { [key]: safe[key] })
   }
-  return next
+  return normalize(next)
 }
 function keepPastAllowed(
   c: Config,
@@ -364,7 +384,7 @@ export default function Wizard({ imported }: Readonly<{ imported?: Config }>) {
     await run(async () => {
       const pid = await savePlan(
         name.trim() || suggested,
-        c,
+        normalize(c),
         old,
         unit,
         canKeepPast && future ? today : undefined,
