@@ -32,9 +32,9 @@ export function effort(kind: Kind, profile: Profile) {
   return Math.min(3600, Math.max(120, easy(profile) || 450)) * ratio
 }
 type Block = [Session['steps'][number]['part'], number, number]
-const repKinds = ['interval', 'fartlek', 'hill', 'strides']
+const repKinds = new Set<Kind>(['interval', 'fartlek', 'hill', 'strides'])
 const isQuality = (kind: Kind) => (quality as readonly string[]).includes(kind)
-const isReps = (kind: Kind) => repKinds.includes(kind)
+const isReps = (kind: Kind) => repKinds.has(kind)
 function repBlocks(kind: Kind, seconds: number, mid: number, warm: number): Block[] {
   const count = Math.min(
     kind === 'walk' ? 40 : 8,

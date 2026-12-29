@@ -16,12 +16,12 @@ import {
 } from './model'
 export const version = 1
 export type Draft = { weeks: Week[]; sessions: Session[]; warnings: Warning[]; errors: Warning[] }
-const frequencyTargets = ['distFreq', 'timeFreq', 'frequency']
-const timedTargets = ['duration', 'timeFreq']
+const frequencyTargets = new Set<Config['target']>(['distFreq', 'timeFreq', 'frequency'])
+const timedTargets = new Set<Config['target']>(['duration', 'timeFreq'])
 const availableDays = (c: Config) => c.days.filter((d) => d.state === 'available').length
 const isQualityKind = (k: Kind) => (quality as readonly string[]).includes(k)
 const isExtraKind = (k: Kind) => (extra as readonly string[]).includes(k)
-const timedTarget = (c: Config) => timedTargets.includes(c.target)
+const timedTarget = (c: Config) => timedTargets.has(c.target)
 function raceWeeks(meters: number) {
   if (meters >= 50000) return 24
   if (meters >= 40000) return 16
@@ -46,10 +46,7 @@ export function assess(c: Config) {
   const errors: Warning[] = [],
     warnings = new Set<Warning>()
   const available = availableDays(c)
-  if (
-    !available ||
-    (c.mode !== 'race' && frequencyTargets.includes(c.target) && c.runs > available)
-  )
+  if (!available || (c.mode !== 'race' && frequencyTargets.has(c.target) && c.runs > available))
     errors.push('fewDays')
   if (!easy(c.profile)) warnings.add('noPace')
   if (c.mode === 'race') checkRace(c, errors, warnings)
@@ -113,7 +110,7 @@ function preferredTypes(c: Config, race: boolean) {
     .sort((a, b) => Number(b === preferred) - Number(a === preferred))
 }
 function desiredRuns(c: Config, race: boolean, available: number) {
-  if (race || frequencyTargets.includes(c.target)) return c.runs
+  if (race || frequencyTargets.has(c.target)) return c.runs
   return Math.min(c.profile.frequency || 3, available)
 }
 function requestedCount(c: Config, w: Week, desired: number) {

@@ -14,7 +14,7 @@ import { useApp, Numeric, Select, type Key } from '../ui'
 import { Time, Distance, RaceDistance, Unit, factor } from '../components/Fields'
 import { clock } from '../engine/units'
 import { calculate, predict, splits } from '../engine/calculators'
-import { mile, races } from '../engine/model'
+import { mile, races, type Settings } from '../engine/model'
 const tools = [
   ['pace-calculator', 'paceTool', Timer],
   ['finish-time', 'finishTool', Flag],
@@ -253,36 +253,67 @@ function SplitTool() {
     </section>
   )
 }
+type ConvertKind = 'pace' | 'speed' | 'distance'
+function ConvertInput({
+  convert,
+  unit,
+  distance,
+  setDistance,
+  pace,
+  setPace,
+  speed,
+  setSpeed,
+}: Readonly<{
+  convert: ConvertKind
+  unit: Settings['unit']
+  distance: number
+  setDistance: (v: number) => void
+  pace: number
+  setPace: (v: number) => void
+  speed: number
+  setSpeed: (v: number) => void
+}>) {
+  const { t } = useApp()
+  if (convert === 'distance')
+    return <Distance unit={unit} value={distance} change={setDistance} label={t('distance')} />
+  if (convert === 'pace')
+    return <Time key={unit} label={t('pace') + ' /' + unit} value={pace} change={setPace} />
+  return <Numeric label={unit === 'km' ? 'km/h' : 'mph'} value={speed} change={setSpeed} />
+}
+function ConvertResult({
+  convert,
+  unit,
+  distance,
+  secondsPerKm,
+}: Readonly<{
+  convert: ConvertKind
+  unit: Settings['unit']
+  distance: number
+  secondsPerKm: number
+}>) {
+  const { t } = useApp()
+  if (convert === 'distance') {
+    if (distance <= 0) return <p>{t('input')}</p>
+    const miles = unit === 'km'
+    return (
+      <output className="stat">
+        {Number((distance / (miles ? mile : 1000)).toFixed(5))} {miles ? 'mi' : 'km'}
+      </output>
+    )
+  }
+  if (Number.isFinite(secondsPerKm) && secondsPerKm > 0)
+    return <VelocityList secondsPerKm={secondsPerKm} />
+  return <p>{t('input')}</p>
+}
 function ConvertTool() {
   const { t, unit: preferred } = useApp()
   const [unit, setUnit] = useState(preferred)
   const scale = factor(unit)
-  const [convert, setConvert] = useState<'pace' | 'speed' | 'distance'>('distance')
+  const [convert, setConvert] = useState<ConvertKind>('distance')
   const [m, setM] = useState(0)
   const [pace, setPace] = useState(0)
   const [speed, setSpeed] = useState(0)
   const secondsPerKm = convert === 'pace' ? (pace * 1000) / scale : (3600 * 1000) / (speed * scale)
-  let input
-  if (convert === 'distance')
-    input = <Distance unit={unit} value={m} change={setM} label={t('distance')} />
-  else if (convert === 'pace')
-    input = <Time key={unit} label={t('pace') + ' /' + unit} value={pace} change={setPace} />
-  else input = <Numeric label={unit === 'km' ? 'km/h' : 'mph'} value={speed} change={setSpeed} />
-  let result
-  if (convert === 'distance') {
-    result =
-      m > 0 ? (
-        <output className="stat">
-          {Number((m / (unit === 'km' ? mile : 1000)).toFixed(5))} {unit === 'km' ? 'mi' : 'km'}
-        </output>
-      ) : (
-        <p>{t('input')}</p>
-      )
-  } else if (Number.isFinite(secondsPerKm) && secondsPerKm > 0) {
-    result = <VelocityList secondsPerKm={secondsPerKm} />
-  } else {
-    result = <p>{t('input')}</p>
-  }
   return (
     <section className="panel stack">
       <Unit
@@ -299,8 +330,17 @@ function ConvertTool() {
         items={(['distance', 'pace', 'speed'] as const).map((k) => [k, t(k)])}
         onChange={setConvert}
       />
-      {input}
-      {result}
+      <ConvertInput
+        convert={convert}
+        unit={unit}
+        distance={m}
+        setDistance={setM}
+        pace={pace}
+        setPace={setPace}
+        speed={speed}
+        setSpeed={setSpeed}
+      />
+      <ConvertResult convert={convert} unit={unit} distance={m} secondsPerKm={secondsPerKm} />
     </section>
   )
 }
