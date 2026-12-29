@@ -9,6 +9,7 @@ export const copy = {
   regenerate: { en: 'Regenerate plan', id: 'Susun ulang' },
   name: { en: 'Plan name', id: 'Nama rencana' },
   start: { en: 'Start date', id: 'Tanggal mulai' },
+  end: { en: 'End date', id: 'Tanggal selesai' },
   weeks: { en: 'Weeks', id: 'Minggu' },
   week: { en: 'Week', id: 'Minggu' },
   repeat: { en: 'Repeat the weekly target', id: 'Ulangi target mingguan' },

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { CalendarRange, Flag, Check, ChevronRight, TriangleAlert } from 'lucide-react'
 import { Button, Field, Numeric, Select, useApp } from '../ui'
-import { initial, shift, diff, weekday } from '../engine/calendar'
+import { initial, shift, diff, first, weekday } from '../engine/calendar'
 import {
   configSchema,
   running,
@@ -98,6 +98,25 @@ function Availability({ c, patch }: FormProps) {
     </>
   )
 }
+function planEnd(c: Config) {
+  return c.start ? shift(first(c.start, c.weekStart), (c.weeks - 1) * 7 + 6) : ''
+}
+function planEndMax(c: Config) {
+  return c.start ? shift(first(c.start, c.weekStart), 51 * 7 + 6) : undefined
+}
+function changeStart(c: Config, start: string): Partial<Config> {
+  if (!start) return { start }
+  const end = planEnd(c)
+  if (!end) return { start }
+  const span = Math.floor(diff(end, first(start, c.weekStart)) / 7) + 1
+  return end >= start && span >= 1 && span <= 52 ? { start, weeks: span } : { start }
+}
+function changeEnd(c: Config, end: string): Partial<Config> {
+  if (!end || !c.start) return {}
+  const base = first(c.start, c.weekStart)
+  const weeks = Math.min(52, Math.max(1, Math.floor(diff(end, base) / 7) + 1))
+  return { weeks }
+}
 function Target({ c, patch, unit }: FormProps & Readonly<{ unit: Settings['unit'] }>) {
   const { t } = useApp()
   const race = c.mode === 'race',
@@ -111,7 +130,7 @@ function Target({ c, patch, unit }: FormProps & Readonly<{ unit: Settings['unit'
         min="1900-01-01"
         max="2200-01-01"
         value={c.start}
-        onChange={(e) => patch({ start: e.target.value })}
+        onChange={(e) => patch(changeStart(c, e.target.value))}
       />
       {race ? (
         <>
@@ -154,14 +173,14 @@ function Target({ c, patch, unit }: FormProps & Readonly<{ unit: Settings['unit'
         </>
       ) : (
         <>
-          <Numeric
-            label={t('weeks')}
-            value={c.weeks}
+          <Field
             required
-            min={1}
-            max={52}
-            step={1}
-            change={(weeks) => patch({ weeks })}
+            label={t('end')}
+            type="date"
+            min={c.start || undefined}
+            max={planEndMax(c)}
+            value={planEnd(c)}
+            onChange={(e) => patch(changeEnd(c, e.target.value))}
           />
           <Select
             label={t('target')}
