@@ -106,13 +106,17 @@ function planEnd(c: Config) {
 function planEndMax(c: Config) {
   return c.start ? shift(first(c.start, c.weekStart), 51 * 7 + 6) : undefined
 }
+function clampEnd(end: string, start: string, max: string) {
+  if (end < start) return start
+  if (end > max) return max
+  return end
+}
 function normalize(c: Config): Config {
   if (c.mode !== 'weekly' || !c.start) return c
   const base = first(c.start, c.weekStart)
   const max = shift(base, 51 * 7 + 6)
   const end = c.endDate ?? planEnd(c)
-  const low = end < c.start ? c.start : end
-  const endDate = low > max ? max : low
+  const endDate = clampEnd(end, c.start, max)
   const weeks = Math.floor(diff(endDate, base) / 7) + 1
   return c.weeks === weeks && c.endDate === endDate ? c : { ...c, weeks, endDate }
 }
@@ -131,8 +135,7 @@ function changeEnd(c: Config, end: string): Partial<Config> {
   if (!end || !c.start || c.mode !== 'weekly') return {}
   const base = first(c.start, c.weekStart)
   const max = shift(base, 51 * 7 + 6)
-  const low = end < c.start ? c.start : end
-  const endDate = low > max ? max : low
+  const endDate = clampEnd(end, c.start, max)
   const weeks = Math.floor(diff(endDate, base) / 7) + 1
   return { weeks, endDate }
 }

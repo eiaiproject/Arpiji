@@ -1,4 +1,4 @@
-# Arpiji v0.3.1
+# Arpiji v0.3.2
 
 [![Sonar issues](https://img.shields.io/sonar/violations/eiaiproject_Arpiji?server=https%3A%2F%2Fsonarcloud.io&label=Sonar%20issues)](https://sonarcloud.io/project/issues?id=eiaiproject_Arpiji&resolved=false)
 [![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=eiaiproject_Arpiji&metric=alert_status)](https://sonarcloud.io/dashboard?id=eiaiproject_Arpiji)
@@ -94,7 +94,7 @@ The app is a static build in `dist/` and deploys to Cloudflare Pages with Node 2
 
 ## Versioning
 
-Arpiji uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`). `package.json` is the single source of truth. The build injects its version into the interface: Settings shows `Version 0.3.1` in the App installation panel. `package-lock.json`, `sonar-project.properties` and this README carry the same version. `tests/unit/version.test.ts` and the Settings end-to-end check fail when these values drift apart. Before 1.0.0, minor releases add features or visible interface changes, and patch releases contain fixes only.
+Arpiji uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`). `package.json` is the single source of truth. The build injects its version into the interface: Settings shows `Version 0.3.2` in the App installation panel. `package-lock.json`, `sonar-project.properties` and this README carry the same version. `tests/unit/version.test.ts` and the Settings end-to-end check fail when these values drift apart. Before 1.0.0, minor releases add features or visible interface changes, and patch releases contain fixes only.
 
 ## Limitations
 
